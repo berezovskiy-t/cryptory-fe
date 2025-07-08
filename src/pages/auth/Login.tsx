@@ -24,7 +24,7 @@ export function LoginPage() {
       </CardContent>
       <CardFooter className="flex justify-center">
         <p className="text-sm text-muted-foreground">
-          Don't have an account?{' '}
+          Don&apos;t have an account?{' '}
           <Link
             to="/registration"
             className="font-medium text-primary underline-offset-4 hover:underline"
