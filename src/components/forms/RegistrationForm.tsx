@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import * as z from 'zod'
+import { z } from 'zod'
 import { useDispatch, useSelector } from 'react-redux'
 import { useEffect } from 'react'
 import { AlertCircle } from 'lucide-react'

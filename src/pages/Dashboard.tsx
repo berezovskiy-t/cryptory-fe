@@ -1,13 +1,93 @@
-import { useSelector } from 'react-redux'
+import { useEffect } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
+import { Terminal } from 'lucide-react'
 
-import type { RootState } from '@/store/store'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import type { AppDispatch, RootState } from '@/store/store'
+import { fetchCoins } from '@/store/coinSlice'
+import { DashboardSkeleton } from '@/components/skeletons/DashboardSkeleton'
 
 export function Dashboard() {
-  const { isAuth, user } = useSelector((state: RootState) => state.auth)
-  console.log(isAuth, user)
+  const dispatch: AppDispatch = useDispatch()
+  const { coins, isLoading, error } = useSelector(
+    (state: RootState) => state.coins,
+  )
+
+  useEffect(() => {
+    dispatch(fetchCoins())
+  }, [dispatch])
+
+  if (isLoading) {
+    return <DashboardSkeleton />
+  }
+
+  if (error) {
+    return (
+      <div className="p-4">
+        <Alert variant="destructive">
+          <Terminal className="h-4 w-4" />
+          <AlertTitle>Error</AlertTitle>
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      </div>
+    )
+  }
+
   return (
-    <div>
-      <p>Dashboard</p>
+    <div className="p-4">
+      <h1 className="text-2xl font-bold mb-4">Cryptocurrency Prices</h1>
+      <div className="rounded-md border">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="w-[80px] text-center">Rank</TableHead>
+              <TableHead>Name</TableHead>
+              <TableHead className="text-right">Max Supply</TableHead>
+              <TableHead className="text-center">Explorer</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {coins.map((coin) => (
+              <TableRow key={coin.id}>
+                <TableCell className="font-medium text-center">
+                  {coin.rank}
+                </TableCell>
+                <TableCell>
+                  <div className="font-medium">{coin.name}</div>
+                  <div className="text-sm text-muted-foreground">
+                    {coin.symbol}
+                  </div>
+                </TableCell>
+                <TableCell className="text-right">
+                  {coin.maxSupply ? coin.maxSupply.toLocaleString() : 'N/A'}
+                </TableCell>
+                <TableCell className="text-center">
+                  {coin.explorerUrl ? (
+                    <a
+                      href={coin.explorerUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-500 hover:underline"
+                    >
+                      View
+                    </a>
+                  ) : (
+                    'N/A'
+                  )}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
     </div>
   )
 }

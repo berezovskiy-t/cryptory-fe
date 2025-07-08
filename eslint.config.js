@@ -24,10 +24,13 @@ export default tseslint.config(
       'dist',
       'node_modules',
       '.DS_Store',
-      'vite.config.ts',
+      '*.config.js',
+      '*.config.mjs',
+      'eslint.config.js',
       'src/components/ui',
     ],
   },
+
   js.configs.recommended,
   ...compat.extends(
     'airbnb',
@@ -42,6 +45,7 @@ export default tseslint.config(
     'plugin:prettier/recommended',
   ),
   {
+    files: ['src/**/*.{ts,tsx}'],
     plugins: {
       react,
       'react-hooks': reactHooks,
@@ -51,8 +55,6 @@ export default tseslint.config(
       prettier,
       'unused-imports': unusedImports,
     },
-  },
-  {
     languageOptions: {
       parser: tseslint.parser,
       parserOptions: {
@@ -78,6 +80,7 @@ export default tseslint.config(
       },
     },
     rules: {
+      'react/jsx-props-no-spreading': 'off',
       'no-unused-vars': 'off',
       'prettier/prettier': 'error',
       '@typescript-eslint/no-unused-vars': [

@@ -17,7 +17,7 @@ function App() {
     } else {
       dispatch(setInitialized())
     }
-  }, [])
+  }, [dispatch])
 
   if (isInitializing) {
     return (

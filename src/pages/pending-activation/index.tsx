@@ -24,13 +24,13 @@ export function PendingActivationPage() {
         <CardHeader>
           <CardTitle>Confirm your email</CardTitle>
           <CardDescription>
-            We've sent an email to you. Please check your inbox and follow the
-            instructions to activate your account.
+            We&apos;ve sent an email to you. Please check your inbox and follow
+            the instructions to activate your account.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <p className="text-sm text-muted-foreground">
-            Can't find the email? Check your spam folder.
+            Can&apos;t find the email? Check your spam folder.
           </p>
           <Button variant="link" onClick={handleLogout}>
             Log out and try another account

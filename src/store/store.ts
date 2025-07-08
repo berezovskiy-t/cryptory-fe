@@ -1,9 +1,11 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit'
 
 import authReducer from './authSlice'
+import coinReducer from './coinSlice'
 
 const rootReducer = combineReducers({
   auth: authReducer,
+  coins: coinReducer,
 })
 
 export const store = configureStore({

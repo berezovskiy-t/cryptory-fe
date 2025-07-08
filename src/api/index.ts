@@ -1,22 +1,25 @@
-import axios from 'axios'
+import axios, { type InternalAxiosRequestConfig } from 'axios'
 
 import type { AuthResponse } from '../models/response/AuthResponse'
 
-const API_URL = 'http://localhost:5001/api'
+const AUTH_API_URL = import.meta.env.VITE_AUTH_API_URL
+const BE_API_URL = import.meta.env.VITE_BE_API_URL
 
-const $api = axios.create({
-  withCredentials: true,
-  baseURL: API_URL,
-})
-
-$api.interceptors.request.use((config) => {
+const authInterceptor = (config: InternalAxiosRequestConfig) => {
   const newConfig = { ...config }
   const token = localStorage.getItem('token')
   if (token) {
     newConfig.headers.Authorization = `Bearer ${token}`
   }
   return newConfig
+}
+
+const $api = axios.create({
+  withCredentials: true,
+  baseURL: AUTH_API_URL,
 })
+
+$api.interceptors.request.use(authInterceptor)
 
 $api.interceptors.response.use(
   (config) => config,
@@ -30,21 +33,27 @@ $api.interceptors.response.use(
       originalRequest.isRetry = true
       try {
         if (originalRequest.url === '/refresh') {
-          console.error('Refresh token is invalid. Re-authentication required.')
           return await Promise.reject(error)
         }
 
         const response = await $api.get<AuthResponse>('/refresh')
         localStorage.setItem('token', response.data.accessToken)
-        // eslint-disable-next-line @typescript-eslint/return-await
         return await $api.request(originalRequest)
       } catch (e) {
+        // eslint-disable-next-line no-console
         console.warn('Failed to refresh token.', e)
+        localStorage.removeItem('token')
         throw e
       }
     }
     throw error
   },
 )
+
+export const $dataApi = axios.create({
+  baseURL: BE_API_URL,
+})
+
+$dataApi.interceptors.request.use(authInterceptor)
 
 export default $api
