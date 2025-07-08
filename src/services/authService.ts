@@ -21,9 +21,8 @@ export const registration = async (
 
 export const logout = async (): Promise<void> => {
   $api.post('/logout')
-  return
 }
 
-export const refresh = async () => {
+export const refresh = async (): Promise<AxiosResponse<AuthResponse>> => {
   return $api.get('/refresh')
 }

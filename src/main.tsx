@@ -1,10 +1,10 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
+import * as React from 'react'
+import * as ReactDOM from 'react-dom/client'
 import './index.css'
 import { Provider } from 'react-redux'
 
-import App from './App.tsx'
-import { store } from './store/store.ts'
+import App from './App'
+import { store } from './store/store'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

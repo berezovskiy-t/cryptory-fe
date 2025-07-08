@@ -31,7 +31,7 @@ $api.interceptors.response.use(
       try {
         if (originalRequest.url === '/refresh') {
           console.error('Refresh token is invalid. Re-authentication required.')
-          return Promise.reject(error)
+          return await Promise.reject(error)
         }
 
         const response = await $api.get<AuthResponse>('/refresh')
