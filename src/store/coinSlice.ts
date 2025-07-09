@@ -34,6 +34,7 @@ export const fetchCoins = createAsyncThunk<
       name: coin.name,
       maxSupply: coin.max_supply,
       explorerUrl: coin.explorer_url,
+      imageUrl: coin.image_url,
     }))
     return mappedCoins
   } catch (error: any) {
