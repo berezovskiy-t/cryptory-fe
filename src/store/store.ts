@@ -1,12 +1,44 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit'
+import throttle from 'lodash.throttle'
 
+import type { PriceState } from './priceSlice'
 import authReducer from './authSlice'
 import coinReducer from './coinSlice'
+import priceReducer from './priceSlice'
+
+const loadState = (): { prices: PriceState } | undefined => {
+  try {
+    const serializedState = localStorage.getItem('priceState')
+    if (serializedState === null) {
+      return undefined
+    }
+    return JSON.parse(serializedState) as { prices: PriceState }
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error('Could not load state from localStorage', err)
+    return undefined
+  }
+}
+
+const saveState = (state: { prices: PriceState }) => {
+  try {
+    const serializedState = JSON.stringify(state)
+    localStorage.setItem('priceState', serializedState)
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error('Could not save state to localStorage', err)
+  }
+}
 
 const rootReducer = combineReducers({
   auth: authReducer,
   coins: coinReducer,
+  prices: priceReducer,
 })
+
+export type RootState = ReturnType<typeof rootReducer>
+
+const persistedState = loadState()
 
 export const store = configureStore({
   reducer: rootReducer,
@@ -14,7 +46,15 @@ export const store = configureStore({
     getDefaultMiddleware({
       serializableCheck: false,
     }),
+  preloadedState: persistedState,
 })
 
-export type RootState = ReturnType<typeof store.getState>
+store.subscribe(
+  throttle(() => {
+    saveState({
+      prices: store.getState().prices,
+    })
+  }, 3000),
+)
+
 export type AppDispatch = typeof store.dispatch

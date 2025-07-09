@@ -14,12 +14,15 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import type { AppDispatch, RootState } from '@/store/store'
 import { fetchCoins } from '@/store/coinSlice'
 import { DashboardSkeleton } from '@/components/skeletons/DashboardSkeleton'
+import type { ICoin } from '@/models/ICoin'
+import { PriceCell } from '@/components/table/PriceCell'
 
 export function Dashboard() {
   const dispatch: AppDispatch = useDispatch()
   const { coins, isLoading, error } = useSelector(
     (state: RootState) => state.coins,
   )
+  const { prices } = useSelector((state: RootState) => state.prices)
 
   useEffect(() => {
     dispatch(fetchCoins())
@@ -41,6 +44,11 @@ export function Dashboard() {
     )
   }
 
+  const getPrice = (coin: ICoin) => {
+    const symbol = `${coin.symbol.toUpperCase()}USDT`
+    return prices[symbol]
+  }
+
   return (
     <div className="p-4">
       <h1 className="text-2xl font-bold mb-4">Cryptocurrency Prices</h1>
@@ -50,6 +58,7 @@ export function Dashboard() {
             <TableRow>
               <TableHead className="w-[80px] text-center">Rank</TableHead>
               <TableHead>Name</TableHead>
+              <TableHead className="text-right">Price</TableHead>
               <TableHead className="text-right">Max Supply</TableHead>
               <TableHead className="text-center">Explorer</TableHead>
             </TableRow>
@@ -61,11 +70,23 @@ export function Dashboard() {
                   {coin.rank}
                 </TableCell>
                 <TableCell>
-                  <div className="font-medium">{coin.name}</div>
-                  <div className="text-sm text-muted-foreground">
-                    {coin.symbol}
+                  <div className="flex items-center gap-2">
+                    {coin.imageUrl && (
+                      <img
+                        src={coin.imageUrl}
+                        alt={coin.name}
+                        className="h-6 w-6"
+                      />
+                    )}
+                    <div>
+                      <div className="font-medium">{coin.name}</div>
+                      <div className="text-sm text-muted-foreground">
+                        {coin.symbol}
+                      </div>
+                    </div>
                   </div>
                 </TableCell>
+                <PriceCell price={getPrice(coin)} />
                 <TableCell className="text-right">
                   {coin.maxSupply ? coin.maxSupply.toLocaleString() : 'N/A'}
                 </TableCell>

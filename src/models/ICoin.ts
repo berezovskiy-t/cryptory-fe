@@ -6,4 +6,5 @@ export interface ICoin {
   name: string
   maxSupply: number | null
   explorerUrl: string | null
+  imageUrl: string | null
 }
