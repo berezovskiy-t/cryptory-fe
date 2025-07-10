@@ -1,50 +1,31 @@
-import { useEffect, useMemo } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
+import { useMemo } from 'react'
 import { Line, LineChart, XAxis, YAxis } from 'recharts'
 
 import { ChartContainer } from '@/components/ui/chart'
-import type { AppDispatch, RootState } from '@/store/store'
-import { fetchHistoryForCoin } from '@/store/historySlice'
 import { HistoryInterval } from '@/models/HistoryInterval'
+import type { HistoryPoint } from '@/services/coinService'
+import { useCoinHistory } from '@/hooks/use-coin-history'
+import { getChartColor } from '@/lib/utils'
 
 interface ChartCellProps {
   apiId: string
 }
 
-export function ChartCell({ apiId }: ChartCellProps) {
-  const dispatch: AppDispatch = useDispatch()
-  const historyData = useSelector(
-    (state: RootState) => state.history.histories[apiId],
-  )
-  const { data, isLoading } = historyData || { data: [], isLoading: false }
+const interval = HistoryInterval.ONE_HOUR
+const limit = 148
 
-  useEffect(() => {
-    if (!historyData) {
-      dispatch(
-        fetchHistoryForCoin({
-          apiId,
-          interval: HistoryInterval.ONE_HOUR,
-          limit: 148,
-        }),
-      )
-    }
-  }, [apiId, dispatch, historyData])
+export function ChartCell({ apiId }: ChartCellProps) {
+  const { data, isLoading } = useCoinHistory({ apiId, interval, limit })
 
   const chartData = useMemo(() => {
     if (!data) return []
-    return data.map(([time, price]) => ({
+    return data.map(([time, price]: HistoryPoint) => ({
       time: new Date(time),
       price,
     }))
   }, [data])
 
-  const chartColor = useMemo(() => {
-    if (chartData.length < 2) return 'grey'
-    const firstPrice = chartData[0].price
-    const lastPrice = chartData[chartData.length - 1].price
-
-    return lastPrice >= firstPrice ? 'green' : 'red'
-  }, [chartData])
+  const chartColor = useMemo(() => getChartColor(chartData), [chartData])
 
   if (isLoading) {
     return (

@@ -10,6 +10,12 @@ export const fetchAllCoins = async (): Promise<AxiosResponse<ICoin[]>> => {
   return $dataApi.get('/coins')
 }
 
+export const fetchCoinByApiId = async (
+  apiId: string,
+): Promise<AxiosResponse<ICoin>> => {
+  return $dataApi.get(`/coins/${apiId}`)
+}
+
 export const fetchCoinHistory = async (
   apiId: string,
   interval: HistoryInterval,

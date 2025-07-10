@@ -6,6 +6,7 @@ import { PrivateLayout } from '@/layouts/PrivateLayout'
 import { PublicLayout } from '@/layouts/PublicLayout'
 import { PendingActivationPage } from '@/pages/pending-activation'
 import { Dashboard } from '@/pages/Dashboard'
+import { CoinPage } from '@/pages/coin/CoinPage'
 
 export const router = createBrowserRouter([
   {
@@ -31,6 +32,10 @@ export const router = createBrowserRouter([
       {
         path: '/activate-account',
         element: <PendingActivationPage />,
+      },
+      {
+        path: '/coin/:apiId',
+        element: <CoinPage />,
       },
     ],
   },

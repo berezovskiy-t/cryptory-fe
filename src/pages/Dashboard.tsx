@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Terminal } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 
 import {
   Table,
@@ -19,6 +20,7 @@ import { PriceCell } from '@/components/table/PriceCell'
 import { ChartCell } from '@/components/table/ChartCell'
 
 export function Dashboard() {
+  const navigate = useNavigate()
   const dispatch: AppDispatch = useDispatch()
   const { coins, isLoading, error } = useSelector(
     (state: RootState) => state.coins,
@@ -67,7 +69,11 @@ export function Dashboard() {
           </TableHeader>
           <TableBody>
             {coins.map((coin) => (
-              <TableRow key={coin.id}>
+              <TableRow
+                key={coin.id}
+                className="cursor-pointer"
+                onClick={() => navigate(`/coin/${coin.apiId}`)}
+              >
                 <TableCell className="font-medium text-center">
                   {coin.rank}
                 </TableCell>
