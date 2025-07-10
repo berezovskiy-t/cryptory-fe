@@ -16,6 +16,7 @@ import { fetchCoins } from '@/store/coinSlice'
 import { DashboardSkeleton } from '@/components/skeletons/DashboardSkeleton'
 import type { ICoin } from '@/models/ICoin'
 import { PriceCell } from '@/components/table/PriceCell'
+import { ChartCell } from '@/components/table/ChartCell'
 
 export function Dashboard() {
   const dispatch: AppDispatch = useDispatch()
@@ -59,6 +60,7 @@ export function Dashboard() {
               <TableHead className="w-[80px] text-center">Rank</TableHead>
               <TableHead>Name</TableHead>
               <TableHead className="text-right">Price</TableHead>
+              <TableHead className="text-right">Chart (30d)</TableHead>
               <TableHead className="text-right">Max Supply</TableHead>
               <TableHead className="text-center">Explorer</TableHead>
             </TableRow>
@@ -87,6 +89,9 @@ export function Dashboard() {
                   </div>
                 </TableCell>
                 <PriceCell price={getPrice(coin)} />
+                <TableCell className="flex justify-end">
+                  <ChartCell apiId={coin.apiId} />
+                </TableCell>
                 <TableCell className="text-right">
                   {coin.maxSupply ? coin.maxSupply.toLocaleString() : 'N/A'}
                 </TableCell>
