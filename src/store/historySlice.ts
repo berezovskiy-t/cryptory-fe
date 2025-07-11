@@ -1,51 +1,52 @@
-import {
-  createAsyncThunk,
-  createSlice,
-  type PayloadAction,
-} from '@reduxjs/toolkit'
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 
-import { fetchCoinHistory, type HistoryPoint } from '@/services/coinService'
+import type { RootState } from './store'
+
+import { fetchCoinHistory } from '@/services/coinService'
 import type { HistoryInterval } from '@/models/HistoryInterval'
 
-interface HistoryState {
-  histories: {
-    [apiId: string]: {
-      [cacheKey: string]: {
-        data: HistoryPoint[]
-        isLoading: boolean
-        error: string | null
-      }
-    }
-  }
+interface HistoryData {
+  data: [number, number][]
+  isLoading: boolean
+  isFetched: boolean
+  error: string | null
 }
 
-interface FetchHistoryParams {
+interface HistoryState {
+  [cacheKey: string]: HistoryData
+}
+
+const initialState: HistoryState = {}
+
+const initialHistoryData: HistoryData = {
+  data: [],
+  isLoading: false,
+  isFetched: false,
+  error: null,
+}
+
+interface FetchHistoryArgs {
   apiId: string
   interval: HistoryInterval
   limit: number
 }
 
-const initialState: HistoryState = {
-  histories: {},
-}
+const getCacheKey = (args: FetchHistoryArgs) =>
+  `${args.apiId}-${args.interval}-${args.limit}`
 
 export const fetchHistoryForCoin = createAsyncThunk<
-  { apiId: string; cacheKey: string; data: HistoryPoint[] },
-  FetchHistoryParams,
-  { rejectValue: string }
->('history/fetchHistoryForCoin', async (params, { rejectWithValue }) => {
-  const { apiId, interval, limit } = params
-  const cacheKey = `${interval}-${limit}`
-  try {
-    const response = await fetchCoinHistory(apiId, interval, limit)
-    return { apiId, cacheKey, data: response.data }
-  } catch (error: any) {
-    return rejectWithValue(
-      error.response?.data?.message ||
-        error.message ||
-        'Failed to fetch history',
-    )
+  [number, number][],
+  FetchHistoryArgs,
+  { state: RootState }
+>('history/fetchForCoin', async (args, { getState }) => {
+  const cacheKey = getCacheKey(args)
+  const state = getState() as RootState
+  const cachedData = state.history[cacheKey]
+  if (cachedData?.data?.length > 0) {
+    return cachedData.data
   }
+  const response = await fetchCoinHistory(args.apiId, args.interval, args.limit)
+  return response.data
 })
 
 const historySlice = createSlice({
@@ -55,42 +56,28 @@ const historySlice = createSlice({
   extraReducers: (builder) => {
     builder
       .addCase(fetchHistoryForCoin.pending, (state, action) => {
-        const { apiId, interval, limit } = action.meta.arg
-        const cacheKey = `${interval}-${limit}`
-        if (!state.histories[apiId]) {
-          state.histories[apiId] = {}
-        }
-        state.histories[apiId][cacheKey] = {
-          ...(state.histories[apiId][cacheKey] || {}),
+        const cacheKey = getCacheKey(action.meta.arg)
+        state[cacheKey] = {
+          ...(state[cacheKey] || initialHistoryData),
           isLoading: true,
-          error: null,
         }
       })
-      .addCase(
-        fetchHistoryForCoin.fulfilled,
-        (
-          state,
-          action: PayloadAction<{
-            apiId: string
-            cacheKey: string
-            data: HistoryPoint[]
-          }>,
-        ) => {
-          const { apiId, cacheKey, data } = action.payload
-          state.histories[apiId][cacheKey] = {
-            data,
-            isLoading: false,
-            error: null,
-          }
-        },
-      )
-      .addCase(fetchHistoryForCoin.rejected, (state, action) => {
-        const { apiId, interval, limit } = action.meta.arg
-        const cacheKey = `${interval}-${limit}`
-        state.histories[apiId][cacheKey] = {
-          data: state.histories[apiId]?.[cacheKey]?.data || [],
+      .addCase(fetchHistoryForCoin.fulfilled, (state, action) => {
+        const cacheKey = getCacheKey(action.meta.arg)
+        state[cacheKey] = {
+          ...state[cacheKey],
           isLoading: false,
-          error: action.payload || 'An unknown error occurred',
+          isFetched: true,
+          data: action.payload,
+        }
+      })
+      .addCase(fetchHistoryForCoin.rejected, (state, action) => {
+        const cacheKey = getCacheKey(action.meta.arg)
+        state[cacheKey] = {
+          ...state[cacheKey],
+          isLoading: false,
+          isFetched: true,
+          error: action.error.message || 'Failed to fetch history',
         }
       })
   },
