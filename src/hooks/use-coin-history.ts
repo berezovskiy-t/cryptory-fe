@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 
 import type { AppDispatch, RootState } from '@/store/store'
@@ -18,21 +18,19 @@ export function useCoinHistory({
 }: UseCoinHistoryParams) {
   const dispatch: AppDispatch = useDispatch()
 
-  const coinHistory = useSelector(
-    (state: RootState) => state.history.histories[apiId],
+  const cacheKey = useMemo(
+    () => `${apiId}-${interval}-${limit || ''}`,
+    [apiId, interval, limit],
+  )
+  const coinHistoryData = useSelector(
+    (state: RootState) => state.history[cacheKey],
   )
 
-  const cacheKey = `${interval}-${limit}`
-
-  const { data, isLoading, error } = coinHistory?.[cacheKey] || {
-    data: [],
-    isLoading: false,
-    error: null,
-  }
-
   useEffect(() => {
-    const isDataAvailable = coinHistory?.[cacheKey]?.data?.length > 0
-    if (!isDataAvailable && !isLoading) {
+    const isFetched = coinHistoryData?.isFetched
+    const isLoading = coinHistoryData?.isLoading
+
+    if (!isFetched && !isLoading) {
       dispatch(
         fetchHistoryForCoin({
           apiId,
@@ -41,7 +39,11 @@ export function useCoinHistory({
         }),
       )
     }
-  }, [apiId, dispatch, coinHistory, cacheKey, interval, limit, isLoading])
+  }, [apiId, dispatch, cacheKey, interval, limit, coinHistoryData])
 
-  return { data, isLoading, error }
+  return {
+    data: coinHistoryData?.data || [],
+    isLoading: coinHistoryData?.isLoading ?? true,
+    error: coinHistoryData?.error || null,
+  }
 }

@@ -36,6 +36,25 @@ export function getChartColor(chartData: { price: number }[]): string {
   return lastPrice >= firstPrice ? CHART_UP_COLOR : CHART_DOWN_COLOR
 }
 
+export function formatYAxisTick(value: number): string {
+  if (value === 0) {
+    return '$0'
+  }
+
+  switch (true) {
+    case value < 0.0001:
+      return `$${value.toExponential(2)}`
+    case value < 0.01:
+      return `$${value.toFixed(5)}`
+    case value < 1:
+      return `$${value.toFixed(3)}`
+    case value >= 1000:
+      return `$${Math.round(value).toLocaleString()}`
+    default:
+      return `$${value.toFixed(2)}`
+  }
+}
+
 export function formatChartTime(
   time: number,
   interval: HistoryInterval,

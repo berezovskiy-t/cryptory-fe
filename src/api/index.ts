@@ -38,7 +38,7 @@ $api.interceptors.response.use(
 
         const response = await $api.get<AuthResponse>('/refresh')
         localStorage.setItem('token', response.data.accessToken)
-        return await $api.request(originalRequest)
+        // return await $api.request(originalRequest)
       } catch (e) {
         // eslint-disable-next-line no-console
         console.warn('Failed to refresh token.', e)

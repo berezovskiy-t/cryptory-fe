@@ -8,6 +8,8 @@ import {
   YAxis,
 } from 'recharts'
 
+import { formatYAxisTick } from '@/lib/utils'
+
 interface ChartDisplayProps {
   isLoading: boolean
   chartData: { time: number; price: number }[]
@@ -62,7 +64,7 @@ export function ChartDisplay({
           tickLine={false}
           axisLine={false}
           tickMargin={8}
-          tickFormatter={(value) => `$${value.toFixed(0)}`}
+          tickFormatter={formatYAxisTick}
         />
         <Tooltip
           cursor={false}
