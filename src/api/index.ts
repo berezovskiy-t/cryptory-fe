@@ -50,10 +50,10 @@ $api.interceptors.response.use(
   },
 )
 
-export const $dataApi = axios.create({
+export const $mainApi = axios.create({
   baseURL: BE_API_URL,
 })
 
-$dataApi.interceptors.request.use(authInterceptor)
+$mainApi.interceptors.request.use(authInterceptor)
 
 export default $api
