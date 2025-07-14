@@ -1,19 +1,19 @@
 import type { AxiosResponse } from 'axios'
 
-import { $dataApi } from '@/api'
+import { $mainApi } from '@/api'
 import type { ICoin } from '@/models/ICoin'
 import type { HistoryInterval } from '@/models/HistoryInterval'
 
 export type HistoryPoint = [number, number]
 
 export const fetchAllCoins = async (): Promise<AxiosResponse<ICoin[]>> => {
-  return $dataApi.get('/coins')
+  return $mainApi.get('/coins')
 }
 
 export const fetchCoinByApiId = async (
   apiId: string,
 ): Promise<AxiosResponse<ICoin>> => {
-  return $dataApi.get(`/coins/${apiId}`)
+  return $mainApi.get(`/coins/${apiId}`)
 }
 
 export const fetchCoinHistory = async (
@@ -21,7 +21,7 @@ export const fetchCoinHistory = async (
   interval: HistoryInterval,
   limit: number,
 ): Promise<AxiosResponse<HistoryPoint[]>> => {
-  return $dataApi.get(`/coins/${apiId}/history`, {
+  return $mainApi.get(`/coins/${apiId}/history`, {
     params: {
       interval,
       limit,
