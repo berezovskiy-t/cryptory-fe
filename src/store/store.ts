@@ -6,6 +6,7 @@ import authReducer from './authSlice'
 import coinReducer from './coinSlice'
 import priceReducer from './priceSlice'
 import historyReducer from './historySlice'
+import transactionReducer from './transactionSlice'
 
 const loadState = (): { prices: PriceState } | undefined => {
   try {
@@ -36,6 +37,7 @@ const rootReducer = combineReducers({
   coins: coinReducer,
   prices: priceReducer,
   history: historyReducer,
+  transactions: transactionReducer,
 })
 
 export type RootState = ReturnType<typeof rootReducer>
